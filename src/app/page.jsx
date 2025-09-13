@@ -29,7 +29,7 @@ const Homepage = () => {
                     </h1>
                     <p className="text-sm sm:text-base md:text-lg lg:text-xl text-center leading-relaxed max-w-2xl">
                         Welcome to my digital space - a hub where code meets
-                        creativity and innovation meets security. I'm a
+                        creativity and innovation meets security. I&apos;m a
                         Full-Stack Web Developer, Programmer, and Cybersecurity
                         Enthusiast, passionate about crafting seamless
                         applications, safeguarding digital ecosystems, and
