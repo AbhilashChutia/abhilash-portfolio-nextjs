@@ -1,27 +1,35 @@
 "use client";
 import Brain from "@/components/brain";
-import { motion, useInView, useScroll } from "framer-motion";
+import { motion, useInView, useScroll, useSpring } from "framer-motion";
 import { useRef } from "react";
 
 const AboutPage = () => {
+    // Updated skills to include your complete tech stack (NLP, LLMs, RAG, PHP, MySQL, Cybersecurity)
+    // and removed Express/Flask to match your updated resume structure.
     const skills = [
+        "C++",
+        "C",
+        "Java",
+        "Python",
         "JavaScript",
         "TypeScript",
+        "PHP",
+        "HTML",
+        "CSS",
         "React",
         "Next.js",
         "Node.js",
-        "Express",
-        "Python",
         "Django",
-        "Flask",
-        "Java",
-        "C++",
-        "C",
         "Tailwind CSS",
-        "HTML",
-        "CSS",
-        "SQL",
+        "MySQL",
         "MongoDB",
+        "SQL",
+        "Artificial Intelligence",
+        "NLP",
+        "LLMs",
+        "RAG Pipelines",
+        "Cybersecurity",
+        "Ethical Hacking",
         "Git",
         "GitHub",
         "Docker",
@@ -29,7 +37,16 @@ const AboutPage = () => {
     ];
 
     const containerRef = useRef();
+
+    // 1. Get raw scroll progress
     const { scrollYProgress } = useScroll({ container: containerRef });
+
+    // 2. Pass it through a spring to smooth out the stepped mouse wheel movements and reduce rendering jank
+    const smoothScrollYProgress = useSpring(scrollYProgress, {
+        stiffness: 100,
+        damping: 30,
+        restDelta: 0.001,
+    });
 
     const skillRef = useRef();
     const isSkillRefInView = useInView(skillRef, { margin: "-100px" });
@@ -50,10 +67,10 @@ const AboutPage = () => {
             <div
                 ref={containerRef}
                 className="h-full overflow-y-scroll lg:flex"
-                style={{ 
-                    willChange: 'scroll-position',
-                    transform: 'translateZ(0)', // Force GPU acceleration
-                    backfaceVisibility: 'hidden' // Prevent flickering
+                style={{
+                    willChange: "scroll-position",
+                    transform: "translateZ(0)", // Force GPU acceleration
+                    backfaceVisibility: "hidden", // Prevent flickering
                 }}
             >
                 {/* Text */}
@@ -285,15 +302,16 @@ const AboutPage = () => {
                 </div>
 
                 {/* Svg */}
-                <div 
-                    className="hidden lg:block w-1/3 sticky top-0 xl:w-1/2" 
-                    style={{ 
-                        willChange: 'transform',
-                        transform: 'translateZ(0)',
-                        backfaceVisibility: 'hidden'
+                <div
+                    className="hidden lg:block w-1/3 sticky top-0 xl:w-1/2"
+                    style={{
+                        willChange: "transform",
+                        transform: "translateZ(0)",
+                        backfaceVisibility: "hidden",
                     }}
                 >
-                    <Brain scrollYProgress={scrollYProgress} />
+                    {/* Pass the smoothed spring value instead of raw scroll data */}
+                    <Brain scrollYProgress={smoothScrollYProgress} />
                 </div>
             </div>
         </motion.div>

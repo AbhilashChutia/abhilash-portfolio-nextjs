@@ -1,5 +1,5 @@
 "use client";
-import { motion, useScroll, useTransform } from "framer-motion";
+import { motion, useScroll, useTransform, useSpring } from "framer-motion";
 import Image from "next/image";
 import Link from "next/link";
 import { useRef } from "react";
@@ -45,9 +45,22 @@ const items = [
 
 const PortfolioPage = () => {
     const ref = useRef();
-    const { scrollYProgress } = useScroll({ target: ref });
 
-    const x = useTransform(scrollYProgress, [0, 1], ["0%", " -80%"]);
+    // 1. Get the raw scroll progress and set exactly when it should start and end
+    const { scrollYProgress } = useScroll({
+        target: ref,
+        offset: ["start start", "end end"],
+    });
+
+    // 2. Pass it through a spring to smooth out the stepped mouse wheel movements
+    const smoothProgress = useSpring(scrollYProgress, {
+        stiffness: 100,
+        damping: 30,
+        restDelta: 0.001,
+    });
+
+    // 3. Use the smoothed progress for the horizontal transform
+    const x = useTransform(smoothProgress, [0, 1], ["0%", "-80%"]);
 
     return (
         <motion.div
@@ -56,15 +69,22 @@ const PortfolioPage = () => {
             animate={{ y: "0%" }}
             transition={{ duration: 1 }}
         >
-            <div className="h-[600vh] relative " ref={ref}>
-                <div className="w-screen h-[calc(100vh-6rem)] flex items-center justify-center text-8xl text-center">
-                    My Works
-                </div>
+            {/* "My Works" section moved OUTSIDE the tracked ref so animation doesn't start early */}
+            <div className="w-screen h-[calc(100vh-6rem)] flex items-center justify-center text-8xl text-center">
+                My Works
+            </div>
+
+            {/* The tracked container (h-[300vh] for faster scrolling) */}
+            <div className="h-[300vh] relative" ref={ref}>
                 <div className="sticky top-0 flex h-screen gap-4 items-center overflow-hidden">
-                    <motion.div style={{ x }} className="flex">
+                    {/* Apply the smoothed 'x' value here */}
+                    <motion.div
+                        style={{ x }}
+                        className="flex will-change-transform"
+                    >
                         <div className="h-screen w-screen flex items-center justify-center bg-purple-200" />
 
-                        {items.map((item) => (
+                        {items.map((item, index) => (
                             <div
                                 key={item.id}
                                 className="h-screen w-screen flex items-center justify-center p-4 sm:p-6 lg:p-8 bg-purple-200"
@@ -76,14 +96,16 @@ const PortfolioPage = () => {
                                         stiffness: 200,
                                         damping: 15,
                                     }}
-                                    className={`relative flex-shrink-0 w-[90%] sm:w-4/5 xl:w-8/10 h-[90%] sm:h-[85%] rounded-2xl shadow-2xl bg-gradient-to-br ${item.color} overflow-hidden group border border-white/10 backdrop-blur-sm`}
+                                    className={`relative flex-shrink-0 w-[90%] sm:w-4/5 xl:w-8/10 h-[90%] sm:h-[85%] rounded-2xl shadow-xl bg-gradient-to-br ${item.color} overflow-hidden group border border-white/10`}
                                 >
                                     {/* Image */}
-                                    <div className="relative w-full h-1/2 overflow-hidden">
+                                    <div className="relative w-full h-1/2 overflow-hidden bg-black">
                                         <Image
                                             src={item.img}
                                             alt={item.title}
                                             fill
+                                            sizes="(max-width: 640px) 90vw, (max-width: 1280px) 80vw, 80vw"
+                                            priority={index === 0}
                                             className="object-cover transition-transform duration-700 group-hover:scale-105"
                                         />
                                         <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/20 to-transparent group-hover:from-black/70 group-hover:via-black/30 transition-all duration-500" />
@@ -104,7 +126,7 @@ const PortfolioPage = () => {
                                                 {item.tech.map((tech, idx) => (
                                                     <span
                                                         key={idx}
-                                                        className="px-3 py-1.5 text-md font-medium bg-white/10 backdrop-blur-sm rounded-lg border border-white/20 text-white/90 hover:bg-white/20 transition-colors duration-200"
+                                                        className="px-3 py-1.5 text-md font-medium bg-white/10 rounded-lg border border-white/20 text-white/90 hover:bg-white/20 transition-colors duration-200"
                                                     >
                                                         {tech}
                                                     </span>
@@ -140,6 +162,7 @@ const PortfolioPage = () => {
                     </motion.div>
                 </div>
             </div>
+
             <div className="w-screen h-screen flex flex-col gap-16 items-center justify-center text-center bg-gradient-to-b from-purple-200 to-blue-50">
                 <h1 className="text-8xl">Do you have a project?</h1>
                 <div className="relative">

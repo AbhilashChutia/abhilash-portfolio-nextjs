@@ -31,12 +31,12 @@ const Homepage = () => {
                         Welcome to my digital space - a hub where code meets
                         creativity and innovation meets security. I&apos;m a
                         Full-Stack Web Developer, Programmer, and Cybersecurity
-                        Enthusiast, passionate about crafting seamless
-                        applications, safeguarding digital ecosystems, and
-                        pushing the boundaries of technology. My portfolio
-                        reflects a journey of solving problems with precision,
-                        designing with purpose, and developing solutions that
-                        inspire trust and performance.
+                        Enthusiast and a Machine Learning Engineer , passionate
+                        about crafting seamless applications, safeguarding
+                        digital ecosystems, and pushing the boundaries of
+                        technology. My portfolio reflects a journey of solving
+                        problems with precision, designing with purpose, and
+                        developing solutions that inspire trust and performance.
                     </p>
 
                     {/* Buttons */}
